@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>成年人会员生存测试</title>
+    <style>
+        *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+        :root { --bg: #FDF8F0; --bg-warm: #F9F1E4; --text: #1a1a1a; --text-secondary: #5a5a5a; --accent-yellow: #FFD93D; --accent-coral: #FF6B6B; --accent-green: #6BCB77; --card-bg: #ffffff; --border: #1a1a1a; --shadow: 4px 4px 0px var(--border); --shadow-hover: 6px 6px 0px var(--border); --transition: all 0.2s cubic-bezier(0.34, 1.56, 0.64, 1); }
+        html { font-size: 16px; -webkit-font-smoothing: antialiased; }
+        body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif; background: var(--bg); color: var(--text); line-height: 1.6; min-height: 100vh; overflow-x: hidden; }
+        .page { display: none; max-width: 650px; margin: 0 auto; padding: 24px 20px 120px; animation: fadeIn 0.4s ease-out; }
+        .page.active { display: block; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes popIn { 0% { opacity: 0; transform: scale(0.9) translateY(20px); } 100% { opacity: 1; transform: scale(1) translateY(0); } }
+        @keyframes float { 0%, 100% { transform: translateY(0px); } 50% { transform: translateY(-6px); } }
+        @keyframes pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.05); } }
+        .header-tag { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: var(--text-secondary); margin-bottom: 16px; letter-spacing: 0.5px; }
+        .header-tag::before { content: ''; width: 8px; height: 8px; background: var(--accent-coral); border-radius: 50%; display: inline-block; animation: pulse 2s infinite; }
+        .main-title { font-size: 32px; font-weight: 900; line-height: 1.15; margin-bottom: 10px; letter-spacing: -0.5px; }
+        .sub-title { font-size: 16px; color: var(--text-secondary); margin-bottom: 20px; font-weight: 500; }
+        .counter-box { display: inline-flex; align-items: center; gap: 8px; background: var(--accent-yellow); border: 2px solid var(--border); border-radius: 100px; padding: 8px 20px; font-size: 15px; font-weight: 700; margin-bottom: 12px; box-shadow: var(--shadow); transition: var(--transition); }
+        .counter-box.pulse { animation: popIn 0.3s ease-out; }
+        .counter-box .num { font-size: 20px; min-width: 20px; text-align: center; }
+        .hint-text { font-size: 14px; color: var(--text-secondary); margin-bottom: 28px; padding-left: 4px; }
+        .category { margin-bottom: 28px; animation: fadeIn 0.5s ease-out backwards; }
+        .category:nth-child(1) { animation-delay: 0.05s; } .category:nth-child(2) { animation-delay: 0.1s; } .category:nth-child(3) { animation-delay: 0.15s; } .category:nth-child(4) { animation-delay: 0.2s; } .category:nth-child(5) { animation-delay: 0.25s; } .category:nth-child(6) { animation-delay: 0.3s; }
+        .category-title { display: flex; align-items: baseline; gap: 8px; font-size: 18px; font-weight: 800; margin-bottom: 14px; }
+        .category-num { font-size: 13px; font-weight: 700; color: var(--accent-coral); background: rgba(255, 107, 107, 0.12); padding: 2px 8px; border-radius: 6px; }
+        .options-grid { display: flex; flex-wrap: wrap; gap: 10px; }
+        .option-card { position: relative; padding: 10px 18px; border-radius: 100px; border: 2px solid var(--border); background: var(--card-bg); font-size: 14px; font-weight: 600; cursor: pointer; user-select: none; transition: var(--transition); box-shadow: 2px 2px 0px var(--border); display: flex; align-items: center; gap: 6px; }
+        .option-card:active { transform: scale(0.95); }
+        .option-card.selected { background: var(--accent-yellow); box-shadow: var(--shadow); transform: translate(-1px, -1px); }
+        .option-card.special { border-color: var(--accent-coral); background: rgba(255, 107, 107, 0.06); color: var(--accent-coral); }
+        .option-card.special.selected { background: var(--accent-coral); color: white; box-shadow: var(--shadow); }
+        .option-card .check { width: 18px; height: 18px; border: 2px solid var(--border); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 10px; transition: var(--transition); flex-shrink: 0; }
+        .option-card.selected .check { background: var(--border); color: var(--accent-yellow); }
+        .option-card.special.selected .check { background: white; color: var(--accent-coral); border-color: white; }
+        .bottom-fixed { position: fixed; bottom: 0; left: 0; right: 0; background: linear-gradient(to top, var(--bg) 60%, transparent); padding: 16px 20px 24px; z-index: 100; display: flex; flex-direction: column; align-items: center; gap: 8px; }
+        .main-btn { width: 100%; max-width: 610px; padding: 16px 32px; font-size: 17px; font-weight: 800; border: 2px solid var(--border); border-radius: 16px; background: var(--accent-yellow); color: var(--text); cursor: pointer; box-shadow: var(--shadow); transition: var(--transition); display: flex; align-items: center; justify-content: center; gap: 8px; }
+        .main-btn:hover { box-shadow: var(--shadow-hover); transform: translate(-1px, -1px); }
+        .main-btn:active { transform: scale(0.98); }
+        .main-btn:disabled { background: #e0e0e0; color: #999; cursor: not-allowed; box-shadow: none; transform: none; }
+        .bottom-hint { font-size: 12px; color: var(--text-secondary); text-align: center; }
+        .result-header { text-align: center; margin-bottom: 20px; }
+        .result-label { font-size: 14px; color: var(--text-secondary); margin-bottom: 8px; }
+        .personality-card { background: var(--accent-yellow); border: 3px solid var(--border); border-radius: 24px; padding: 32px 24px; text-align: center; box-shadow: var(--shadow); margin-bottom: 24px; animation: popIn 0.5s ease-out; }
+        .personality-emoji { font-size: 64px; line-height: 1; margin-bottom: 12px; display: block; animation: float 3s ease-in-out infinite; }
+        .personality-name { font-size: 28px; font-weight: 900; margin-bottom: 10px; line-height: 1.2; }
+        .personality-tag { display: inline-block; background: var(--border); color: var(--accent-yellow); padding: 6px 16px; border-radius: 100px; font-size: 14px; font-weight: 700; margin-bottom: 14px; }
+        .personality-desc { font-size: 15px; line-height: 1.7; color: var(--text); font-weight: 600; }
+        .stats-section { background: var(--card-bg); border: 2px solid var(--border); border-radius: 16px; padding: 20px; margin-bottom: 24px; box-shadow: 2px 2px 0px var(--border); }
+        .stats-title { font-size: 14px; font-weight: 700; color: var(--text-secondary); margin-bottom: 12px; text-align: center; }
+        .stats-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+        .stat-item { text-align: center; padding: 10px 4px; background: var(--bg-warm); border-radius: 12px; }
+        .stat-num { font-size: 22px; font-weight: 900; color: var(--accent-coral); line-height: 1; }
+        .stat-label { font-size: 12px; color: var(--text-secondary); margin-top: 4px; font-weight: 600; }
+        .soul-section { margin-bottom: 24px; }
+        .soul-header { display: flex; flex-direction: column; gap: 4px; margin-bottom: 14px; }
+        .soul-title { font-size: 20px; font-weight: 900; }
+        .soul-subtitle { font-size: 14px; color: var(--text-secondary); font-weight: 700; }
+        .soul-card { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); border: 2px solid var(--border); border-radius: 20px; padding: 24px; color: white; box-shadow: var(--shadow); position: relative; overflow: hidden; }
+        .soul-card::before { content: '"'; position: absolute; top: -10px; left: 12px; font-size: 80px; opacity: 0.15; font-family: Georgia, serif; line-height: 1; }
+        .soul-text { font-size: 16px; line-height: 1.8; font-weight: 600; position: relative; z-index: 1; }
+        .action-btns { display: flex; flex-direction: column; gap: 12px; margin-bottom: 20px; }
+        .share-btn { background: var(--card-bg); border: 2px solid var(--border); border-radius: 16px; padding: 14px 24px; font-size: 16px; font-weight: 700; cursor: pointer; box-shadow: 2px 2px 0px var(--border); transition: var(--transition); display: flex; align-items: center; justify-content: center; gap: 8px; }
+        .share-btn:hover { box-shadow: var(--shadow-hover); transform: translate(-1px, -1px); }
+        .share-btn:active { transform: scale(0.98); }
+        .retest-btn { background: transparent; border: 2px dashed var(--text-secondary); color: var(--text-secondary); border-radius: 16px; padding: 12px 24px; font-size: 14px; font-weight: 700; cursor: pointer; transition: var(--transition); }
+        .retest-btn:hover { border-color: var(--border); color: var(--border); }
+        .toast { position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%) scale(0.9); background: var(--border); color: white; padding: 14px 28px; border-radius: 12px; font-size: 15px; font-weight: 700; z-index: 1000; opacity: 0; pointer-events: none; transition: all 0.3s ease; box-shadow: 0 8px 32px rgba(0,0,0,0.2); }
+        .toast.show { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+        .progress-bar { position: fixed; top: 0; left: 0; height: 3px; background: var(--accent-coral); z-index: 200; transition: width 0.3s ease; }
+        @media (min-width: 480px) { .main-title { font-size: 38px; } .personality-name { font-size: 32px; } }
+        @media (max-width: 360px) { .main-title { font-size: 26px; } .option-card { padding: 8px 14px; font-size: 13px; } .stats-grid { grid-template-columns: repeat(2, 1fr); } }
+    </style>
+</head>
+<body>
+    <div class="progress-bar" id="progressBar" style="width: 0%"></div>
+    <div class="page active" id="homePage">
+        <div class="header-tag">2026 会员生存观察</div>
+        <h1 class="main-title">成年人会员<br>生存测试</h1>
+        <p class="sub-title">大环境不好，你还在为哪些会员买单？</p>
+        <div class="counter-box" id="counterBox"><span class="num" id="countNum">0</span><span>个已勾选</span></div>
+        <p class="hint-text">不用看价格。只选择你目前拥有或正在使用的会员。<br>看看是谁，悄悄填满了你的生活。</p>
+        <div class="category" data-cat="video"><div class="category-title"><span class="category-num">01</span><span>视频会员</span></div><div class="options-grid"><div class="option-card" data-value="bilibili" data-real="1"><span class="check"></span>B站大会员</div><div class="option-card" data-value="tencent" data-real="1"><span class="check"></span>腾讯视频</div><div class="option-card" data-value="iqiyi" data-real="1"><span class="check"></span>爱奇艺</div><div class="option-card" data-value="youku" data-real="1"><span class="check"></span>优酷</div><div class="option-card" data-value="mango" data-real="1"><span class="check"></span>芒果TV</div><div class="option-card" data-value="migu" data-real="1"><span class="check"></span>咪咕视频</div><div class="option-card" data-value="appletv" data-real="1"><span class="check"></span>Apple TV+</div><div class="option-card special" data-value="none_video" data-real="0"><span class="check"></span>分币不饕</div></div></div>
+        <div class="category" data-cat="music"><div class="category-title"><span class="category-num">02</span><span>音乐会员</span></div><div class="options-grid"><div class="option-card" data-value="qqmusic" data-real="1"><span class="check"></span>QQ音乐</div><div class="option-card" data-value="netease" data-real="1"><span class="check"></span>网易云音乐</div><div class="option-card" data-value="kugou" data-real="1"><span class="check"></span>酷狗音乐</div><div class="option-card" data-value="qishui" data-real="1"><span class="check"></span>汽水音乐</div><div class="option-card" data-value="applemusic" data-real="1"><span class="check"></span>Apple Music</div><div class="option-card special" data-value="none_music" data-real="0"><span class="check"></span>分币不饕</div></div></div>
+        <div class="category" data-cat="shopping"><div class="category-title"><span class="category-num">03</span><span>购物会员</span></div><div class="options-grid"><div class="option-card" data-value="taobao88" data-real="1"><span class="check"></span>淘宝88VIP</div><div class="option-card" data-value="jdplus" data-real="1"><span class="check"></span>京东PLUS</div><div class="option-card" data-value="pdd" data-real="1"><span class="check"></span>拼多多</div><div class="option-card" data-value="vipshop" data-real="1"><span class="check"></span>唯品会</div><div class="option-card" data-value="yanxuan" data-real="1"><span class="check"></span>网易严选</div><div class="option-card" data-value="douyin" data-real="1"><span class="check"></span>抖音商城</div><div class="option-card special" data-value="none_shopping" data-real="0"><span class="check"></span>分币不饕</div></div></div>
+        <div class="category" data-cat="life"><div class="category-title"><span class="category-num">04</span><span>生活服务会员</span></div><div class="options-grid"><div class="option-card" data-value="meituan" data-real="1"><span class="check"></span>美团</div><div class="option-card" data-value="eleme" data-real="1"><span class="check"></span>饿了么</div><div class="option-card" data-value="jddaojia" data-real="1"><span class="check"></span>京东到家</div><div class="option-card" data-value="walmart" data-real="1"><span class="check"></span>沃尔玛</div><div class="option-card special" data-value="none_life" data-real="0"><span class="check"></span>分币不饕</div></div></div>
+        <div class="category" data-cat="coffee"><div class="category-title"><span class="category-num">05</span><span>咖啡会员</span></div><div class="options-grid"><div class="option-card" data-value="luckin" data-real="1"><span class="check"></span>瑞幸</div><div class="option-card" data-value="starbucks" data-real="1"><span class="check"></span>星巴克</div><div class="option-card" data-value="cotti" data-real="1"><span class="check"></span>库迪</div><div class="option-card" data-value="manner" data-real="1"><span class="check"></span>Manner</div><div class="option-card special" data-value="none_coffee" data-real="0"><span class="check"></span>分币不饕</div></div></div>
+        <div class="category" data-cat="fastfood"><div class="category-title"><span class="category-num">06</span><span>快餐会员</span></div><div class="options-grid"><div class="option-card" data-value="kfc" data-real="1"><span class="check"></span>肯德基</div><div class="option-card" data-value="mcd" data-real="1"><span class="check"></span>麦当劳</div><div class="option-card" data-value="burgerking" data-real="1"><span class="check"></span>汉堡王</div><div class="option-card" data-value="pizzahut" data-real="1"><span class="check"></span>必胜客</div><div class="option-card special" data-value="none_fastfood" data-real="0"><span class="check"></span>分币不饕</div></div></div>
+        <div style="height: 60px"></div>
+    </div>
+    <div class="page" id="resultPage">
+        <div class="result-header"><div class="result-label">你的会员人格是</div></div>
+        <div class="personality-card" id="personalityCard"><span class="personality-emoji" id="personalityEmoji">🎯</span><div class="personality-name" id="personalityName">-</div><div class="personality-tag" id="personalityTag">-</div><div class="personality-desc" id="personalityDesc">-</div></div>
+        <div class="stats-section"><div class="stats-title">你选择了 <span id="resultTotal">0</span> 个会员</div><div class="stats-grid" id="statsGrid"><div class="stat-item"><div class="stat-num" id="statVideo">0</div><div class="stat-label">视频</div></div><div class="stat-item"><div class="stat-num" id="statMusic">0</div><div class="stat-label">音乐</div></div><div class="stat-item"><div class="stat-num" id="statShopping">0</div><div class="stat-label">购物</div></div><div class="stat-item"><div class="stat-num" id="statLife">0</div><div class="stat-label">生活服务</div></div><div class="stat-item"><div class="stat-num" id="statCoffee">0</div><div class="stat-label">咖啡</div></div><div class="stat-item"><div class="stat-num" id="statFastfood">0</div><div class="stat-label">快餐</div></div></div></div>
+        <div class="soul-section"><div class="soul-header"><div class="soul-title">会员之后，先别划走</div><div class="soul-subtitle">灵魂拷问</div></div><div class="soul-card"><div class="soul-text" id="soulText">-</div></div></div>
+        <div class="action-btns"><button class="share-btn" id="shareBtn"><span>分享我的会员人格</span><span>↗</span></button><button class="retest-btn" id="retestBtn">重新测试</button></div>
+    </div>
+    <div class="bottom-fixed" id="bottomFixed"><button class="main-btn" id="viewResultBtn" disabled><span>查看我的会员人格</span><span>→</span></button><div class="bottom-hint">不上传数据，只在你的手机里算一算。</div></div>
+    <div class="toast" id="toast"></div>
+    <script>
+    (function() {
+        'use strict';
+        const PERSONALITIES = {
+            fenbibutao: { name: '分币不饕', emoji: '🧘', tag: '大哥／大姐，日子过得挺明白的～～', desc: '能不续就不续，能不用就不用。你的钱包边界感，值得大家学习。', soul: '你什么都没选，是真的不需要，还是连"需要"本身都被压抑了？' },
+            huiyuanmaila: { name: '会员给我买好了呀！', emoji: '👑', tag: '一个也不能少，生活当然要全套。', desc: '哪里都能用上一点，哪里都不舍得停；会员像是替你先把日子安排好了。', soul: '这么多会员里，有多少是你主动需要的，又有多少只是"反正已经开了"？' },
+            yingshige: { name: '影视歌三栖冤种', emoji: '🎬', tag: '这个月的情绪价值，平台已经先扣款了。', desc: '屏幕、耳机和深夜播放列表，构成了你最稳定的精神基础设施。', soul: '这些会员给你的，是快乐、陪伴，还是一种"我总会用到"的安慰？' },
+            waimai: { name: '外卖员噩梦', emoji: '🛵', tag: '你一打开 App，配送范围内都开始忙碌。', desc: '吃什么、喝什么、什么时候到，生活被你安排得比外卖柜还满。', soul: '你买的是优惠，还是把决定吃什么、去哪里、怎么过一天，全都交给了平台？' },
+            gufen: { name: '你平台有股份吧', emoji: '📈', tag: '每逢大促，平台都想给你发一张工牌。', desc: '会员、红包、配送和凑单，你和平台的关系已经不止是用户。', soul: '你薅了平台羊毛，还是平台用"省一点"让你多花了很多？' },
+            xiaotiaoti: { name: '小挑剔鬼（抠鼻）', emoji: '🤏', tag: '钱不是不能花，得先过你的审核。', desc: '你不是拒绝会员，你只是不接受每个平台都来绑定你的生活。', soul: '你取消的那些会员，真的从生活里消失了吗？还是只是换了一个更会诱惑你的入口？' },
+            fujia: { name: '付甲一方', emoji: '⚖️', tag: '你不是用户，你是平台的重要合作伙伴。', desc: '会员不多，但每一个都不是白留的；你买的是便利、效率和刚刚好的体验。', soul: '大环境都这样了，你还留下它，一定有它的道理。是习惯、感情，还是它已经真的嵌进你的生活了？' },
+            qianjin: { name: '千金大小姐', emoji: '💎', tag: '花钱解决问题，是成年人的浪漫。', desc: '你的手机里不是 APP，是一套完整的生活服务体系。', soul: '你算过这笔账吗？这些会员是真的帮你省钱，还是让你更心安理得地多花钱？' }
+        };
+        const state = { selected: new Set(), categories: {} };
+        const els = { countNum: document.getElementById('countNum'), counterBox: document.getElementById('counterBox'), viewResultBtn: document.getElementById('viewResultBtn'), bottomFixed: document.getElementById('bottomFixed'), homePage: document.getElementById('homePage'), resultPage: document.getElementById('resultPage'), progressBar: document.getElementById('progressBar'), toast: document.getElementById('toast'), personalityCard: document.getElementById('personalityCard'), personalityEmoji: document.getElementById('personalityEmoji'), personalityName: document.getElementById('personalityName'), personalityTag: document.getElementById('personalityTag'), personalityDesc: document.getElementById('personalityDesc'), resultTotal: document.getElementById('resultTotal'), soulText: document.getElementById('soulText'), shareBtn: document.getElementById('shareBtn'), retestBtn: document.getElementById('retestBtn') };
+        function init() {
+            const saved = localStorage.getItem('member_test_selected');
+            if (saved) { try { const arr = JSON.parse(saved); arr.forEach(v => toggleOption(v, true)); } catch(e) {} }
+            document.querySelectorAll('.option-card').forEach(card => {
+                card.addEventListener('click', () => {
+                    const value = card.dataset.value;
+                    const catEl = card.closest('.category');
+                    const isSpecial = card.classList.contains('special');
+                    if (isSpecial) {
+                        if (!state.selected.has(value)) { catEl.querySelectorAll('.option-card.selected').forEach(c => { if (c !== card) toggleOption(c.dataset.value, false); }); toggleOption(value, true); }
+                        else { toggleOption(value, false); }
+                    } else {
+                        if (!state.selected.has(value)) { const special = catEl.querySelector('.option-card.special.selected'); if (special) toggleOption(special.dataset.value, false); toggleOption(value, true); }
+                        else { toggleOption(value, false); }
+                    }
+                });
+            });
+            els.viewResultBtn.addEventListener('click', showResult);
+            els.shareBtn.addEventListener('click', handleShare);
+            els.retestBtn.addEventListener('click', () => { state.selected.clear(); state.categories = {}; document.querySelectorAll('.option-card.selected').forEach(c => { c.classList.remove('selected'); c.querySelector('.check').textContent = ''; }); updateUI(); els.homePage.classList.add('active'); els.resultPage.classList.remove('active'); els.bottomFixed.style.display = 'flex'; window.scrollTo({ top: 0, behavior: 'smooth' }); localStorage.removeItem('member_test_selected'); });
+            window.addEventListener('scroll', () => { const scrollTop = window.scrollY; const docHeight = document.documentElement.scrollHeight - window.innerHeight; const pct = docHeight > 0 ? (scrollTop / docHeight) * 100 : 0; els.progressBar.style.width = pct + '%'; });
+            updateUI();
+        }
+        function toggleOption(value, select) {
+            const card = document.querySelector(`.option-card[data-value="${value}"]`);
+            if (!card) return;
+            if (select) { state.selected.add(value); card.classList.add('selected'); card.querySelector('.check').textContent = '✓'; }
+            else { state.selected.delete(value); card.classList.remove('selected'); card.querySelector('.check').textContent = ''; }
+            updateUI(); saveState();
+        }
+        function saveState() { localStorage.setItem('member_test_selected', JSON.stringify([...state.selected])); }
+        function updateUI() { const realCount = countRealMembers(); els.countNum.textContent = realCount; els.counterBox.classList.remove('pulse'); void els.counterBox.offsetWidth; els.counterBox.classList.add('pulse'); els.viewResultBtn.disabled = state.selected.size === 0; }
+        function countRealMembers() { let count = 0; state.selected.forEach(v => { const card = document.querySelector(`.option-card[data-value="${v}"]`); if (card && card.dataset.real === '1') count++; }); return count; }
+        function getCategoryStats() {
+            const stats = { video: 0, music: 0, shopping: 0, life: 0, coffee: 0, fastfood: 0, fbtCount: 0, coveredCategories: 0 };
+            const categories = ['video', 'music', 'shopping', 'life', 'coffee', 'fastfood'];
+            const hasInCat = {};
+            document.querySelectorAll('.option-card.selected').forEach(card => {
+                const cat = card.closest('.category').dataset.cat;
+                const isReal = card.dataset.real === '1';
+                const isSpecial = card.classList.contains('special');
+                if (isSpecial) { stats.fbtCount++; }
+                if (isReal && categories.includes(cat)) { stats[cat]++; hasInCat[cat] = true; }
+            });
+            stats.coveredCategories = Object.keys(hasInCat).length;
+            stats.totalReal = countRealMembers();
+            return stats;
+        }
+        function calculatePersonality() {
+            const s = getCategoryStats();
+            const total = s.totalReal;
+            const fbt = s.fbtCount;
+            if (total === 0 || (total <= 2 && fbt >= 4)) return 'fenbibutao';
+            if (total >= 12 && s.coveredCategories >= 5) return 'huiyuanmaila';
+            if ((s.video + s.music) >= 4 && s.video >= 1 && s.music >= 1) return 'yingshige';
+            if ((s.life + s.coffee + s.fastfood) >= 4 && (s.coffee + s.fastfood) >= 2) return 'waimai';
+            if ((s.shopping + s.life) >= 4 && s.shopping >= 2) return 'gufen';
+            if (fbt >= 3 && total <= 7) return 'xiaotiaoti';
+            if (total <= 5) return 'fujia';
+            return 'qianjin';
+        }
+        function showResult() {
+            const key = calculatePersonality();
+            const p = PERSONALITIES[key];
+            const s = getCategoryStats();
+            els.personalityEmoji.textContent = p.emoji;
+            els.personalityName.textContent = p.name;
+            els.personalityTag.textContent = p.tag;
+            els.personalityDesc.textContent = p.desc;
+            els.soulText.textContent = p.soul;
+            els.resultTotal.textContent = s.totalReal;
+            document.getElementById('statVideo').textContent = s.video;
+            document.getElementById('statMusic').textContent = s.music;
+            document.getElementById('statShopping').textContent = s.shopping;
+            document.getElementById('statLife').textContent = s.life;
+            document.getElementById('statCoffee').textContent = s.coffee;
+            document.getElementById('statFastfood').textContent = s.fastfood;
+            els.homePage.classList.remove('active');
+            els.resultPage.classList.add('active');
+            els.bottomFixed.style.display = 'none';
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+        function handleShare() {
+            const key = calculatePersonality();
+            const p = PERSONALITIES[key];
+            const s = getCategoryStats();
+            const shareText = `【成年人会员生存测试】\n我的会员人格是：${p.name}\n${p.tag}\n一共选了 ${s.totalReal} 个会员，来看看你的是什么？`;
+            if (navigator.share) { navigator.share({ title: '成年人会员生存测试', text: shareText, url: window.location.href }).catch(() => {}); }
+            else { copyToClipboard(shareText); }
+        }
+        function copyToClipboard(text) {
+            if (navigator.clipboard) { navigator.clipboard.writeText(text).then(() => showToast('已复制分享文案')); }
+            else { const ta = document.createElement('textarea'); ta.value = text; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); document.body.removeChild(ta); showToast('已复制分享文案'); }
+        }
+        function showToast(msg) { els.toast.textContent = msg; els.toast.classList.add('show'); setTimeout(() => els.toast.classList.remove('show'), 2000); }
+        init();
+    })();
+    </script>
+</body>
+</html>
